@@ -17,10 +17,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Run Unit Tests & Build Debug APK
-        run: gradle testDebugUnitTest assembleDebug
+      - name: Locate or Extract Project & Build APK
+        run: |
+          if [ ! -f "settings.gradle.kts" ] && [ -f "sofor-l2-adas.zip" ]; then
+            unzip -o sofor-l2-adas.zip
+          fi
+          SETTINGS_FILE=$(find . -maxdepth 3 -name 'settings.gradle.kts' | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "HATA: settings.gradle.kts bulunamadi. Lutfen sofor-l2-adas.zip dosyasini yukleyin."
+            exit 1
+          fi
+          PROJ_DIR=$(dirname "$SETTINGS_FILE")
+          cd "$PROJ_DIR"
+          gradle testDebugUnitTest assembleDebug
+          mkdir -p "$GITHUB_WORKSPACE/out_apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out_apk/app-debug.apk"
       - name: Upload Sofor APK
         uses: actions/upload-artifact@v4
         with:
           name: Sofor-L2-ADAS-debug.apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: out_apk/app-debug.apk
