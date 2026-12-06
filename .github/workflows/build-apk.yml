@@ -19,8 +19,8 @@ jobs:
           gradle-version: '8.7'
       - name: Locate or Extract Project & Build APK
         run: |
-          ZIP_FILE="sofor-v3.zip
-          if [ ! -f "settings.gradle.kts" ] && [ -n "$ZIP_FILE" ]; then
+          ZIP_FILE="sofor-v3.zip"
+          if [ ! -f "settings.gradle.kts" ] && [ -f "$ZIP_FILE" ]; then
             rm -rf _extracted
             unzip -o "$ZIP_FILE" -d _extracted
           fi
