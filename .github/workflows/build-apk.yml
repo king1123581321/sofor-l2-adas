@@ -19,11 +19,16 @@ jobs:
           gradle-version: '8.7'
       - name: Locate or Extract Project & Build APK
         run: |
-          if [ ! -f "settings.gradle.kts" ] && [ -f "[invalid URL]" ]; then
+          ZIP_FILE=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
+          if [ ! -f "settings.gradle.kts" ] && [ -n "$ZIP_FILE" ]; then
             rm -rf _extracted
-            unzip -o [invalid URL] -d _extracted
+            unzip -o "$ZIP_FILE" -d _extracted
           fi
           SETTINGS_FILE=$(find . -maxdepth 4 -name 'settings.gradle.kts' | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "HATA: settings.gradle.kts bulunamadi."
+            exit 1
+          fi
           PROJ_DIR=$(dirname "$SETTINGS_FILE")
           cd "$PROJ_DIR"
           gradle assembleDebug
